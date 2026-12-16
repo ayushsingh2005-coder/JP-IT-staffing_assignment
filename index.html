@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Export Buyer Discovery Dashboard</title>
+<meta name="claude:search" content="A dashboard for finding overseas buyers for exported products such as singing bowls. Build search links, add or import leads, validate emails, block duplicates, classify business or individual buyers, compose an outreach email and see send history. Resembles a small CRM or lead tracker.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--text:#1d1d1b;--muted:#6b6a66;--line:#e2e0d8;--accent:#1f6f5c;--accent-t:#fff;--bad:#b3261e;--ok:#1f7a45;--warn:#9a6a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#212120;--text:#efeee9;--muted:#a3a29b;--line:#37362f;--accent:#4fb89c;--accent-t:#0e1a16;--bad:#ff8a80;--ok:#6fd59a;--warn:#e8b94a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161615;--card:#212120;--text:#efeee9;--muted:#a3a29b;--line:#37362f;--accent:#4fb89c;--accent-t:#0e1a16;--bad:#ff8a80;--ok:#6fd59a;--warn:#e8b94a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.stat{padding:12px 14px}.stat b{display:block;font-size:24px}.stat span{color:var(--muted);font-size:12px}
+.card{padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+textarea{min-height:90px;resize:vertical}
+button,.btn{background:var(--accent);color:var(--accent-t);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+button.alt,.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.tag{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mu{color:var(--muted)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;max-width:90%;z-index:5}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Export Buyer Discovery Dashboard</h1>
+<p class="sub">Find overseas buyers, keep the data clean, then send one outreach email. Demo product: singing bowls.</p>
+
+<div class="stats" id="stats"></div>
+
+<section class="card">
+<h2>1. Buyer discovery</h2>
+<div class="grid">
+<div><label>Product</label><input id="dProd" value="singing bowls"></div>
+<div><label>Country</label><input id="dCountry" value="United States"></div>
+<div><label>State / region</label><input id="dState" value="Texas"></div>
+<div><label>City</label><input id="dCity" value="Houston"></div>
+<div><label>Buyer job title</label><input id="dTitle" value="buyer"></div>
+</div>
+<div class="row" id="links"></div>
+<p class="note">Narrow the search from country to state to city, as in the video. Open a result, copy the showroom’s name, phone and email, and add it below.</p>
+</section>
+
+<section class="card">
+<h2>2. Add or import leads</h2>
+<div class="grid">
+<div><label>Contact name</label><input id="fName"></div>
+<div><label>Company / showroom</label><input id="fCo"></div>
+<div><label>Email</label><input id="fEmail" type="email"></div>
+<div><label>Phone</label><input id="fPhone"></div>
+<div><label>Source</label><select id="fSrc"><option>Google</option><option>Google Maps</option><option>LinkedIn</option><option>Directory</option><option>Trade show</option><option>Other</option></select></div>
+</div>
+<div class="row"><button id="addBtn">Add lead</button></div>
+<div style="margin-top:14px"><label>Or paste CSV rows: name,company,email,phone,source</label>
+<textarea id="csv" placeholder="Jane Doe,Lighting Plus,info@lightingplus.com,+1 713 555 0100,Google Maps"></textarea></div>
+<div class="row"><button class="alt" id="impBtn">Import CSV</button><button class="alt" id="demoBtn">Load sample data</button></div>
+<p class="note">Every lead is checked for a valid email format, then compared against existing leads so the same buyer is never added twice. Leads with no email are kept as “call only” for cold calling.</p>
+</section>
+
+<section class="card">
+<h2>3. Lead database</h2>
+<div class="row" style="margin:0 0 10px"><select id="flt" style="width:auto"><option value="all">All leads</option><option value="send">Ready to email</option><option value="bad">Invalid email</option><option value="call">Call only</option></select>
+<button class="alt" id="copyBtn">Copy as CSV</button></div>
+<div class="tw"><table><thead><tr><th></th><th>Name</th><th>Company</th><th>Email</th><th>Phone</th><th>Type</th><th>Status</th><th>Source</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="empty">No leads yet. Add one above or load the sample data.</p>
+</section>
+
+<section class="card">
+<h2>4. Email outreach</h2>
+<div class="grid" style="grid-template-columns:1fr 1fr"><div><label>Subject</label><input id="eSub" value="Handcrafted singing bowls direct from India"></div>
+<div><label>Attachment (product presentation)</label><input id="eAtt" value="Singing-Bowls-Catalogue.pdf"></div></div>
+<div style="margin-top:10px"><label>Message (use {name} and {company})</label>
+<textarea id="eBody" style="min-height:140px">Hello {name},
+
+We are an India-based manufacturer and exporter of hand-hammered singing bowls. We believe they would suit the range at {company}.
+
+Our catalogue is attached. If you would like pricing or samples, just reply to this email.
+
+Warm regards,
+Export Team</textarea></div>
+<div class="row"><button id="sendBtn">Send to selected</button><button class="alt" id="selBtn">Select all ready leads</button></div>
+<p class="note">Only valid, business, not-yet-emailed leads are sent, which protects your sender reputation. This prototype simulates sending and logs it. A live version would connect the Gmail API through a backend.</p>
+</section>
+
+<section class="card">
+<h2>5. Email history</h2>
+<div class="tw"><table><thead><tr><th>Time</th><th>To</th><th>Subject</th><th>Attachment</th></tr></thead><tbody id="log"></tbody></table></div>
+<p class="note" id="logEmpty">Nothing sent yet.</p>
+</section>
+</main>
+<div id="toast"></div>
+<script>
+const FREE=["gmail.com","yahoo.com","hotmail.com","outlook.com","aol.com","icloud.com"];
+let leads=[],log=[],dupes=0,invalid=0,id=0;
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3200)}
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+function addLead(l){
+ l.email=(l.email||"").trim().toLowerCase();l.phone=(l.phone||"").trim();l.company=(l.company||"").trim();l.name=(l.name||"").trim();
+ if(!l.email&&!l.phone){toast("Add at least an email or a phone number.");return false}
+ const key=x=>x.email||(x.company.toLowerCase()+x.phone.replace(/\D/g,""));
+ if(leads.some(x=>key(x)===key(l))){dupes++;render();return false}
+ let status;
+ if(!l.email)status="Call only";else if(!validEmail(l.email)){status="Invalid";invalid++}else status="Valid";
+ const dom=l.email.split("@")[1]||"";
+ l.type=(l.company||(dom&&!FREE.includes(dom)))?"Business":"Individual";
+ l.status=status;l.sent=false;l.id=++id;leads.push(l);return true}
+function ready(l){return l.status==="Valid"&&l.type==="Business"&&!l.sent}
+function render(){
+ const v=leads.filter(l=>l.status==="Valid").length;
+ $("stats").innerHTML=[["Total leads",leads.length],["Valid emails",v],["Invalid emails",invalid],["Duplicates blocked",dupes],["Emails sent",log.length]].map(a=>`<div class="stat"><b>${a[1]}</b><span>${a[0]}</span></div>`).join("");
+ const f=$("flt").value;
+ const list=leads.filter(l=>f==="all"||(f==="send"&&ready(l))||(f==="bad"&&l.status==="Invalid")||(f==="call"&&l.status==="Call only"));
+ $("rows").innerHTML=list.map(l=>{const c=l.sent?"ok":l.status==="Valid"?"ok":l.status==="Invalid"?"bad":"warn";
+ return `<tr><td><input type="checkbox" class="chk" data-id="${l.id}" ${ready(l)?"":"disabled"} style="width:auto"></td><td>${esc(l.name||"-")}</td><td>${esc(l.company||"-")}</td><td>${esc(l.email||"-")}</td><td>${esc(l.phone||"-")}</td><td>${l.type}</td><td><span class="tag ${c}">${l.sent?"Emailed":l.status}</span></td><td class="mu">${esc(l.src||"")}</td><td><button class="alt" data-del="${l.id}" style="padding:2px 8px">x</button></td></tr>`}).join("");
+ $("empty").style.display=list.length?"none":"block";
+ $("log").innerHTML=log.slice().reverse().map(r=>`<tr><td>${r.t}</td><td>${esc(r.to)}</td><td>${esc(r.s)}</td><td>${esc(r.a)}</td></tr>`).join("");
+ $("logEmpty").style.display=log.length?"none":"block"}
+function links(){
+ const p=$("dProd").value,c=$("dCountry").value,s=$("dState").value,ci=$("dCity").value,t=$("dTitle").value;
+ const place=[ci,s,c].filter(Boolean).join(", ");const e=encodeURIComponent;
+ const L=[["Google: showrooms","https://www.google.com/search?q="+e(`${p} showrooms in ${place}`)],["Google Maps","https://www.google.com/maps/search/"+e(`${p} stores ${place}`)],["LinkedIn people","https://www.linkedin.com/search/results/people/?keywords="+e(`${t} ${p}`)],["Google: importers","https://www.google.com/search?q="+e(`${p} importers wholesalers ${c}`)],["Google: directories","https://www.google.com/search?q="+e(`${p} buyers directory ${c} contact email`)]];
+ $("links").innerHTML=L.map(a=>`<a class="btn alt" target="_blank" rel="noopener" href="${a[1]}">${a[0]}</a>`).join("")}
+document.querySelectorAll(".grid input").forEach(i=>i.addEventListener("input",links));
+$("addBtn").onclick=()=>{if(addLead({name:$("fName").value,company:$("fCo").value,email:$("fEmail").value,phone:$("fPhone").value,src:$("fSrc").value})){["fName","fCo","fEmail","fPhone"].forEach(x=>$(x).value="");toast("Lead added.")}else toast("Not added: duplicate or missing contact.");render()};
+$("impBtn").onclick=()=>{let n=0;$("csv").value.split("\n").forEach(r=>{if(!r.trim())return;const p=r.split(",").map(x=>x.trim());if(addLead({name:p[0],company:p[1],email:p[2],phone:p[3],src:p[4]||"CSV"}))n++});toast(n+" imported.");$("csv").value="";render()};
+$("demoBtn").onclick=()=>{["Maya Rios,Lighting Plus,info@lightingplus.com,+1 713 555 0101,Google Maps","Tom Baker,Zen Home Decor,tom@zenhomedecor.com,+1 713 555 0102,LinkedIn","Priya Shah,Lotus Wellness Store,hello@lotuswellness,+1 281 555 0103,Google","Sam Lee,,sam.lee@gmail.com,,LinkedIn","Dana Cole,Cole Imports,,+1 832 555 0104,Directory","Tom Baker,Zen Home Decor,tom@zenhomedecor.com,,Google"].forEach(r=>{const p=r.split(",");addLead({name:p[0],company:p[1],email:p[2],phone:p[3],src:p[4]})});toast("Sample loaded. Note the invalid email, the duplicate and the individual buyer.");render()};
+$("flt").onchange=render;
+$("rows").onclick=e=>{const d=e.target.dataset.del;if(d){leads=leads.filter(l=>l.id!=d);render()}};
+$("selBtn").onclick=()=>{document.querySelectorAll(".chk:not(:disabled)").forEach(c=>c.checked=true)};
+$("sendBtn").onclick=()=>{const ids=[...document.querySelectorAll(".chk:checked")].map(c=>+c.dataset.id);
+ if(!ids.length){toast("Select at least one ready lead.");return}
+ const sub=$("eSub").value,att=$("eAtt").value,now=new Date().toLocaleTimeString();
+ leads.filter(l=>ids.includes(l.id)&&ready(l)).forEach(l=>{l.sent=true;log.push({t:now,to:l.email,s:sub,a:att||"none"})});
+ toast(ids.length+" email(s) logged as sent.");render()};
+$("copyBtn").onclick=()=>{const t="name,company,email,phone,type,status,source\n"+leads.map(l=>[l.name,l.company,l.email,l.phone,l.type,l.status,l.src].map(x=>'"'+(x||"")+'"').join(",")).join("\n");
+ try{navigator.clipboard.writeText(t).then(()=>toast("CSV copied."),()=>toast("Copy blocked by browser."))}catch(e){toast("Copy blocked by browser.")}};
+links();render();
+</script>
+</body>
+</html>
